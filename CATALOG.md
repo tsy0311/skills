@@ -25,7 +25,8 @@
 - [Machine learning](#machine-learning) (4)
 - [Supply chain & logistics](#supply-chain--logistics) (8)
 - [Document processing](#document-processing) (2)
-- [Other](#other) (2)
+- [Other](#other) (1)
+- [Own skills (not from ECC)](#own-skills-not-from-ecc) (14)
 - [Agents](#agents)
 - [Slash commands](#slash-commands)
 
@@ -452,7 +453,27 @@
 | Skill | What it does |
 |---|---|
 | [`dmux-workflows`](skills/dmux-workflows/SKILL.md) | Multi-agent orchestration using dmux (tmux pane manager for AI agents). Patterns for parallel agent workflows across Claude Code, Codex, OpenCode, and other harnesses. Use when running multiple agent… |
-| [`trader-gold`](skills/trader-gold/SKILL.md) | Plan and review intraday XAU/USD spot or broker-CFD setups using the user's broker candles, chosen session, and contract specifications. Not a live signal feed; never places orders. (Own skill, not from ECC.) |
+
+## Own skills (not from ECC)
+
+Ported from Codex (`~/.codex/skills`). The `trader-*` skills work as one pipeline: scanner → entry → exit → budget → risk → broker, with alerts, timemachine, news, analyst, pelosi and gold alongside.
+
+| Skill | What it does |
+|---|---|
+| [`trader-gold`](skills/trader-gold/SKILL.md) | Plan and review intraday XAU/USD spot or broker-CFD setups using the user's broker candles, chosen session, and contract specifications. Use for gold versus USD; this is not a live signal feed and… |
+| [`trader-scanner`](skills/trader-scanner/SKILL.md) | Chart Scanner. Scans thousands of charts for setups: opening-range breakouts, flags, oversold bounces. Builds the list of US-listed common stocks, ordinary shares and ADRs from Nasdaq Trader's symb… |
+| [`trader-entry`](skills/trader-entry/SKILL.md) | Entry Timer. Watches a setup bar by bar and tells you the moment to get in. Reads free Yahoo 1-minute or 5-minute bars, builds the opening range (the first 15 minutes by default) and calls the entr… |
+| [`trader-exit`](skills/trader-exit/SKILL.md) | Exit Planner. Sets your stop and your target before you enter, so you know when to get out. Reads the entry from trader-entry (or a price you give), puts the stop at the opening-range midpoint by d… |
+| [`trader-budget`](skills/trader-budget/SKILL.md) | Budget Manager. Sizes every position to your budget and your max loss per trade. Reads the trade plan from trader-exit (entry, stop, target), finds the whole shares that fit inside four limits (max… |
+| [`trader-risk`](skills/trader-risk/SKILL.md) | Risk Manager. Checks every trade against your limits and stops anything over them, before it can reach the broker. For a day trade: a stop is required, the loss at the stop must fit your max loss p… |
+| [`trader-broker`](skills/trader-broker/SKILL.md) | Order Executor. Sends approved orders to your broker, paper trading by default, never without your yes. Shows each order as a plain ticket (a bracket shows its stop-loss, take-profit and the max lo… |
+| [`trader-alerts`](skills/trader-alerts/SKILL.md) | Price Alerts. Rings when a price, a stop or the opening bell hits. Turns the trade plan into three alerts in one go (the stop, the target and "flat by close" at your flat-by time), plus above / bel… |
+| [`trader-timemachine`](skills/trader-timemachine/SKILL.md) | Time Machine. Replays every possible outcome of a trade before you risk a dollar: 10,000 simulated sessions plus every past time the setup fired. Takes the plan from trader-exit (entry, stop, targe… |
+| [`trader-news`](skills/trader-news/SKILL.md) | News Monitor. Tracks breaking news on every stock you watch and flags what moves it: Yahoo Finance headlines per ticker, each company's 8-K filings on SEC EDGAR (earnings, CEO changes, deals, resta… |
+| [`trader-analyst`](skills/trader-analyst/SKILL.md) | The Earnings Analyst. Reads a company's reported numbers straight from SEC EDGAR (XBRL company facts from its 10-Qs and 10-Ks, plus the latest earnings 8-K and its press release) and sums up what c… |
+| [`trader-pelosi`](skills/trader-pelosi/SKILL.md) | The Pelosi Tracker. Watches the stock trades members of Congress must disclose under the STOCK Act: reads the House Clerk's public Periodic Transaction Reports (PTRs) as soon as they are posted, al… |
+| [`graphify`](skills/graphify/SKILL.md) | Use for any question about a codebase, its architecture, file relationships, or project content — especially when graphify-out/ exists, where the question should be treated as a graphify query firs… |
+| [`one-person-marketing`](skills/one-person-marketing/SKILL.md) | Design and run a lean AI-assisted marketing workflow for a solo operator or small team, linking audience research, content, publishing, and performance review. Use for an integrated marketing proce… |
 
 ## Agents
 
