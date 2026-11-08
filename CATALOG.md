@@ -25,7 +25,7 @@
 - [Machine learning](#machine-learning) (4)
 - [Supply chain & logistics](#supply-chain--logistics) (8)
 - [Document processing](#document-processing) (2)
-- [Other](#other) (1)
+- [Other](#other) (2)
 - [Agents](#agents)
 - [Slash commands](#slash-commands)
 
@@ -452,6 +452,7 @@
 | Skill | What it does |
 |---|---|
 | [`dmux-workflows`](skills/dmux-workflows/SKILL.md) | Multi-agent orchestration using dmux (tmux pane manager for AI agents). Patterns for parallel agent workflows across Claude Code, Codex, OpenCode, and other harnesses. Use when running multiple agent… |
+| [`trader-gold`](skills/trader-gold/SKILL.md) | Plan and review intraday XAU/USD spot or broker-CFD setups using the user's broker candles, chosen session, and contract specifications. Not a live signal feed; never places orders. (Own skill, not from ECC.) |
 
 ## Agents
 
