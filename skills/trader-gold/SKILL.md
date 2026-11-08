@@ -111,6 +111,9 @@ label; the script does not convert timezones or fetch data.
 scripts/gold_watch.py applies the "Online reference feed" candidate rule above
 to BiQuote every five minutes and shows a Windows notification once per
 breakout. It never drafts or places an order. Standard library only.
+It runs Monday to Friday in local PC time, plus Saturday before 08:00
+(--sat-cutoff) so Friday's New York session is covered from Asia; the rest of
+Saturday and all of Sunday it sleeps without polling (--any-day overrides).
 
 ~~~powershell
 python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_watch.py"               # watch until Ctrl+C

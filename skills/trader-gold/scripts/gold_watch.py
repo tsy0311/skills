@@ -201,6 +201,19 @@ def check_once(state_path: Path, log_path: Path, quiet: bool) -> dict:
     return result
 
 
+def trading_week(now_local: datetime, sat_cutoff: int) -> bool:
+    """Mon-Fri, plus Saturday before the cutoff hour (Friday's New York session
+    ends in the early hours of Saturday in Asia). Saturday after that and Sunday
+    are off. Local PC time."""
+    wd = now_local.weekday()  # Monday = 0
+    return wd <= 4 or (wd == 5 and now_local.hour < sat_cutoff)
+
+
+def next_monday(now_local: datetime) -> datetime:
+    days = (7 - now_local.weekday()) % 7 or 7
+    return (now_local + timedelta(days=days)).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
 def sleep_to_next_bar(delay_s: int) -> None:
     now = time.time()
     nxt = (now // 300 + 1) * 300 + delay_s
@@ -215,19 +228,37 @@ def main() -> int:
     p.add_argument("--state", type=Path, default=STATE_DIR / "watch_state.json")
     p.add_argument("--log", type=Path, default=STATE_DIR / "alerts.jsonl")
     p.add_argument("--test-notify", action="store_true", help="show a sample notification and exit")
+    p.add_argument("--sat-cutoff", type=int, default=8,
+                   help="local hour on Saturday when the week ends (default 8; Mon-Fri always on, Sat later and Sun off)")
+    p.add_argument("--any-day", action="store_true", help="ignore the Monday-Friday schedule")
     args = p.parse_args()
 
     if args.test_notify:
         notify("XAU/USD watcher", "Test notification. Alerts will look like this.")
         print("Sent a test notification.")
         return 0
+
+    def off_today() -> bool:
+        return not args.any_day and not trading_week(datetime.now(), args.sat_cutoff)
+
     if args.once:
+        if off_today():
+            if not args.quiet:
+                print("Weekend: market closed, no check (runs Monday-Friday).")
+            return 0
         check_once(args.state, args.log, args.quiet)
         return 0
 
-    print("Watching XAU/USD (BiQuote 5m). Ctrl+C to stop. Alerts log: %s" % args.log, flush=True)
+    print("Watching XAU/USD (BiQuote 5m), Monday-Friday until Saturday %02d:00 local. Ctrl+C to stop. Alerts log: %s"
+          % (args.sat_cutoff, args.log), flush=True)
     while True:
         try:
+            if off_today():
+                resume = next_monday(datetime.now())
+                print("Weekend: market closed. Sleeping until %s." % resume.strftime("%a %Y-%m-%d %H:%M"), flush=True)
+                while datetime.now() < resume:  # wake hourly so PC sleep or clock changes can't overshoot
+                    time.sleep(min(3600, max(1, (resume - datetime.now()).total_seconds())))
+                continue
             check_once(args.state, args.log, args.quiet)
         except KeyboardInterrupt:
             return 0
