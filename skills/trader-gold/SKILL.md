@@ -106,6 +106,23 @@ WAITING. A trigger close is only a reference; verify the current bid/ask before
 planning an entry. The timestamps in the CSV must already match the timezone
 label; the script does not convert timezones or fetch data.
 
+### Breakout watcher (runs without Claude)
+
+scripts/gold_watch.py applies the "Online reference feed" candidate rule above
+to BiQuote every five minutes and shows a Windows notification once per
+breakout. It never drafts or places an order. Standard library only.
+
+~~~powershell
+python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_watch.py"               # watch until Ctrl+C
+python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_watch.py" --once        # one check (Task Scheduler)
+python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_watch.py" --test-notify # sample notification
+~~~
+
+Alerts are appended to ~/.trader-gold/alerts.jsonl; de-duplication state is in
+~/.trader-gold/watch_state.json. When the user asks about a recent alert, read
+that log, then re-check the live quote and plan with the tools here. An alert
+is a candidate from a third-party reference feed, not the user's broker quote.
+
 ### Contract-aware risk calculator
 
 scripts/gold_risk.py calculates a long or short plan from explicit prices and
