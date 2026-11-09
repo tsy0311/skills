@@ -16,7 +16,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 HOME_CLAUDE = Path.home() / ".claude"
-CODE_EXT = {".py", ".sh", ".js", ".ts", ".ps1"}
+CODE_EXT = {".py", ".sh", ".zsh", ".js", ".ts", ".ps1"}
 
 
 def git(*args):

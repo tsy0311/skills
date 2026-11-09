@@ -141,7 +141,16 @@ def evaluate(quote: dict, bars_payload: dict, state: dict, now: datetime) -> dic
 
 
 def notify(title: str, body: str) -> None:
-    """Windows toast via PowerShell WinRT; text passed through env vars."""
+    """Desktop notification: macOS Notification Center, Windows toast, else a terminal bell."""
+    if sys.platform == "darwin":
+        # Text goes in as argv, never spliced into the AppleScript source.
+        script = 'on run argv\ndisplay notification (item 2 of argv) with title (item 1 of argv) sound name "Glass"\nend run'
+        try:
+            subprocess.run(["osascript", "-e", script, title, body], timeout=30, check=False,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except Exception:
+            print("\a", end="", flush=True)
+        return
     if os.name != "nt":
         print("\a", end="", flush=True)
         return

@@ -1,7 +1,8 @@
 """Transcribe new Douyin videos in the inbox so Douyin Intel can analyze them.
 
 Usage:  python tools/douyin_transcribe.py [inbox ...]
-        (default inboxes: ~/OneDrive/Douyin Inbox  and
+        (default inboxes: <OneDrive>/Douyin Inbox  and
+         (OneDrive is ~/OneDrive on Windows, ~/Library/CloudStorage/OneDrive-* on macOS)
          ~/WorkBuddy AI/2026-10-30-16-55-31/douyin-inbox)
 
 For every audio/video file that has no matching caption yet, writes next to it:
@@ -21,7 +22,18 @@ import time
 from pathlib import Path
 
 HOME = Path.home()
-DEFAULT_INBOXES = [HOME / "OneDrive" / "Douyin Inbox",
+
+
+def onedrive_root():
+    """OneDrive's local folder: ~/OneDrive on Windows; ~/Library/CloudStorage/OneDrive-* on macOS."""
+    if sys.platform == "darwin":
+        clouds = sorted((HOME / "Library" / "CloudStorage").glob("OneDrive*"))
+        if clouds:
+            return clouds[0]
+    return HOME / "OneDrive"
+
+
+DEFAULT_INBOXES = [onedrive_root() / "Douyin Inbox",
                    HOME / "WorkBuddy AI" / "2026-10-30-16-55-31" / "douyin-inbox"]
 MEDIA = {".mp4", ".mov", ".m4v", ".webm", ".mkv", ".m4a", ".mp3", ".wav", ".aac", ".flac"}
 CAPTIONS = (".srt", ".vtt", ".txt")
@@ -36,6 +48,8 @@ def stamp(t):
 
 def load_model():
     from faster_whisper import WhisperModel
+    if sys.platform == "darwin":  # no CUDA on a Mac; int8 on CPU runs well on Apple silicon
+        return WhisperModel(MODEL, device="cpu", compute_type="int8"), "cpu"
     try:
         model = WhisperModel(MODEL, device="cuda", compute_type="float16")
         return model, "cuda"

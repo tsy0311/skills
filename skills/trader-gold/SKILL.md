@@ -97,8 +97,9 @@ new completed candle breaks out again.
 
 ### Session breakout from CSV
 
-~~~powershell
-python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_setup.py" .\gold-bars.csv --date 2026-11-06 --timezone "Broker time UTC" --range-start 09:00 --range-minutes 15 --bar-minutes 5 --as-of 10:15
+~~~bash
+# macOS / Linux. On Windows use: python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\<script>.py"
+python3 ~/.claude/skills/trader-gold/scripts/gold_setup.py ./gold-bars.csv --date 2026-11-06 --timezone "Broker time UTC" --range-start 09:00 --range-minutes 15 --bar-minutes 5 --as-of 10:15
 ~~~
 
 The script reports the range and the first close beyond either edge, or
@@ -109,16 +110,17 @@ label; the script does not convert timezones or fetch data.
 ### Breakout watcher (runs without Claude)
 
 scripts/gold_watch.py applies the "Online reference feed" candidate rule above
-to BiQuote every five minutes and shows a Windows notification once per
-breakout. It never drafts or places an order. Standard library only.
-It runs Monday to Friday in local PC time, plus Saturday before 08:00
+to BiQuote every five minutes and shows a desktop notification once per
+breakout (Notification Center on macOS, a toast on Windows). It never drafts
+or places an order. Standard library only.
+It runs Monday to Friday in the computer's local time, plus Saturday before 08:00
 (--sat-cutoff) so Friday's New York session is covered from Asia; the rest of
 Saturday and all of Sunday it sleeps without polling (--any-day overrides).
 
-~~~powershell
-python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_watch.py"               # watch until Ctrl+C
-python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_watch.py" --once        # one check (Task Scheduler)
-python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_watch.py" --test-notify # sample notification
+~~~bash
+python3 ~/.claude/skills/trader-gold/scripts/gold_watch.py               # watch until Ctrl+C
+python3 ~/.claude/skills/trader-gold/scripts/gold_watch.py --once        # one check (launchd, cron or Task Scheduler)
+python3 ~/.claude/skills/trader-gold/scripts/gold_watch.py --test-notify # sample notification
 ~~~
 
 Alerts are appended to ~/.trader-gold/alerts.jsonl; de-duplication state is in
@@ -132,8 +134,8 @@ scripts/gold_risk.py calculates a long or short plan from explicit prices and
 broker contract rules. It does not fetch data, write files, or place orders.
 Example with hypothetical values:
 
-~~~powershell
-python "$env:USERPROFILE\.claude\skills\trader-gold\scripts\gold_risk.py" --side long --entry 4020 --stop 4011 --target-r 1 --max-loss-usd 20 --contract-oz-per-lot 100 --lot-step 0.01 --min-lot 0.01
+~~~bash
+python3 ~/.claude/skills/trader-gold/scripts/gold_risk.py --side long --entry 4020 --stop 4011 --target-r 1 --max-loss-usd 20 --contract-oz-per-lot 100 --lot-step 0.01 --min-lot 0.01
 ~~~
 
 This gives $9/oz stop risk. With the example contract of 100 oz/lot and a
